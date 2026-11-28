@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#70251b">
+<title>ARYA DHABA | Digital Menu</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#fff8ed;color:#292018;font-family:Arial,sans-serif}
+header{background:#70251b;color:#fff;text-align:center;padding:25px 12px}
+header h1{margin:0;font-size:30px;letter-spacing:1px}header p{margin:8px 0 0;color:#ffe8c5}
+.table{background:#ffe3bd;padding:13px;text-align:center;font-weight:bold;color:#742719}
+.container{max-width:650px;margin:auto;padding:15px}h2{color:#7b2118}
+.item{background:white;border-radius:12px;padding:14px;margin:12px 0;display:flex;align-items:center;justify-content:space-between;gap:10px;box-shadow:0 2px 8px #00000012}
+.item h3{margin:0 0 7px;font-size:17px}.price{font-weight:bold;color:#16833c}
+.controls{display:flex;align-items:center;gap:9px}button{border:0;border-radius:8px;padding:10px 13px;font-size:17px;cursor:pointer}
+.qty{background:#eee}.add{background:#7b2118;color:white}
+.order{background:white;padding:18px;border-radius:12px;margin-top:20px;box-shadow:0 2px 8px #00000012}
+.total{font-size:22px;font-weight:bold;color:#16833c;margin:15px 0}
+.whatsapp{width:100%;background:#20b95a;color:white;font-weight:bold;padding:15px;font-size:17px}
+footer{text-align:center;padding:20px;color:#777}
+.small{font-size:13px;color:#777}
+</style>
+</head>
+<body>
+<header>
+  <h1>🍽️ ARYA DHABA</h1>
+  <p>आर्य ढाबा • स्वाद ऐसा, जो दिल जीत ले!</p>
+</header>
+<div class="table" id="tableNumber">🪑 Table Number: Loading...</div>
+<main class="container">
+  <h2>📋 हमारा मेन्यू</h2>
+  <div id="menu"></div>
+  <section class="order">
+    <h2>🛒 आपका ऑर्डर</h2>
+    <div id="cart">अभी कोई आइटम नहीं चुना गया है।</div>
+    <div class="total" id="total">कुल: ₹0</div>
+    <button class="whatsapp" onclick="sendOrder()">WhatsApp पर ऑर्डर भेजें</button>
+    <p class="small">ऑर्डर भेजने से पहले WhatsApp में विवरण जाँच लें।</p>
+  </section>
+</main>
+<footer>ARYA DHABA में आने के लिए धन्यवाद ❤️</footer>
+<script>
+const phone = "917979751719"; // India country code +91
+const items = [
+ ["Dal Bhaat",100],["Matan Bhaat",500],["Dal Roti",50],
+ ["Samosa",50],["Chole Bhatura",50],["Fish Bhaat",150],
+ ["Chicken Bhaat",200],["Chicken Biryani",250],
+ ["Matan Biryani",500],["Chaat",50]
+];
+const params = new URLSearchParams(location.search);
+const table = params.get("table") || "Not Assigned";
+document.getElementById("tableNumber").textContent = "🪑 Table Number: " + table;
+let cart = {};
+function showMenu(){
+ const menu=document.getElementById("menu");
+ menu.innerHTML="";
+ items.forEach((item,i)=>{
+  const row=document.createElement("div");
+  row.className="item";
+  row.innerHTML=`<div><h3>${item[0]}</h3><span class="price">₹${item[1]}</span></div>
+  <div class="controls"><button class="qty" aria-label="Decrease ${item[0]}" onclick="changeQty(${i},-1)">−</button>
+  <b id="qty${i}">0</b><button class="add" aria-label="Add ${item[0]}" onclick="changeQty(${i},1)">+</button></div>`;
+  menu.appendChild(row);
+ });
+}
+function changeQty(i,change){
+ cart[i]=Math.max(0,(cart[i]||0)+change);
+ document.getElementById("qty"+i).textContent=cart[i];
+ showCart();
+}
+function showCart(){
+ let total=0, lines=[];
+ items.forEach((item,i)=>{
+  const q=cart[i]||0;
+  if(q>0){const amount=q*item[1];total+=amount;lines.push(`${item[0]} x ${q} = ₹${amount}`);}
+ });
+ document.getElementById("cart").textContent=lines.length?lines.join(" | "):"अभी कोई आइटम नहीं चुना गया है।";
+ document.getElementById("total").textContent="कुल: ₹"+total;
+}
+function sendOrder(){
+ let total=0, message="🍽️ ARYA DHABA - NEW ORDER\nTable Number: "+table+"\n\n";
+ items.forEach((item,i)=>{
+  const q=cart[i]||0;
+  if(q>0){const amount=q*item[1];total+=amount;message+=`${item[0]} x ${q} = ₹${amount}\n`;}
+ });
+ if(total===0){alert("कृपया पहले खाने की चीजें चुनें!");return;}
+ message+="\nTotal Bill: ₹"+total+"\n\nधन्यवाद!";
+ window.open("https://wa.me/"+phone+"?text="+encodeURIComponent(message),"_blank");
+}
+showMenu();
+</script>
+</body>
+</html>
